@@ -50,7 +50,14 @@ export default function AccueilPage({ fiche, structureId, agenda, nonLus, onNavi
         <h3 style={{ marginBottom: 10 }}>Mon parcours</h3>
         <div className="info-row"><span>Entrée</span><span>{formatDate(fiche.dateEntree)}</span></div>
         <div className="info-row"><span>Prescripteur</span><span>{fiche.prescripteur || '—'}</span></div>
-        <div className="info-row" style={{ borderBottom: 'none' }}><span>Projet professionnel</span><span>{fiche.projetProfessionnel || 'À définir'}</span></div>
+        <div className="info-row" style={{ borderBottom: 'none' }}>
+          <span>Projet professionnel</span>
+          <span style={{ maxWidth: '55%', textAlign: 'right' }}>
+            {fiche.projetSalarie || fiche.projetProfessionnel
+              ? (fiche.projetSalarie || fiche.projetProfessionnel)
+              : <button type="button" className="lien" onClick={() => onNavigate('profil')}>À définir — l'écrire</button>}
+          </span>
+        </div>
       </div>
 
       <div className="section-label">Accès rapide</div>

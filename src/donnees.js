@@ -105,6 +105,18 @@ export async function envoyerMessage(fiche, structureId, contenu, pieceJointe = 
   }, { merge: true });
 }
 
+/**
+ * Projet professionnel écrit par le salarié lui-même.
+ * Champ séparé de celui de la synthèse : la CIP garde son propre texte et
+ * peut reprendre celui-ci si elle le valide.
+ */
+export function enregistrerMonProjet(fiche, structureId, texte) {
+  return setDoc(doc(db, 'structures', structureId, 'beneficiaires', fiche.id), {
+    projetSalarie: String(texte || '').trim().slice(0, 2000),
+    projetSalarieMajLe: new Date().toISOString(),
+  }, { merge: true });
+}
+
 /* ── Agenda : ce que le salarié ajoute lui-même ── */
 
 /** Type d'événement utilisé pour un rendez-vous socio-professionnel extérieur. */
