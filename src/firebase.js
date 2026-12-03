@@ -16,6 +16,7 @@ import {
 } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { getStorage } from 'firebase/storage';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDBEvh1e3M7XwfgMxFIEO0PcZydC8kliSg',
@@ -33,6 +34,7 @@ export const auth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
 });
 export const db = getFirestore(app);
+export const storage = getStorage(app);
 const functions = getFunctions(app, 'europe-west3');
 
 /** Messages d'erreur compréhensibles pour les bénéficiaires. */
@@ -110,4 +112,18 @@ export function suivreSession(callback) {
       callback(null);
     }
   });
+}
+
+// Open Badges : tout passe par le serveur (consentement du salarié, signature des badges)
+export function mesBadges() {
+  return appeler('mesBadges', {});
+}
+export function repondreProposition(donnees) {
+  return appeler('repondreProposition', donnees);
+}
+export function choisirPartage(badgeUid, partage) {
+  return appeler('choisirPartage', { badgeUid, partage });
+}
+export function retirerBadge(badgeUid) {
+  return appeler('retirerBadge', { badgeUid });
 }
