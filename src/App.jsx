@@ -13,7 +13,8 @@ import DocumentsPage from './pages/DocumentsPage.jsx';
 import ProfilPage from './pages/ProfilPage.jsx';
 import ConfidentialitePage from './pages/ConfidentialitePage.jsx';
 import SignaturesPage from './pages/SignaturesPage.jsx';
-import { mesSignatures } from './firebase.js';
+import BadgesPage from './pages/BadgesPage.jsx';
+import { mesSignatures, mesBadges } from './firebase.js';
 
 const FILS_VIDES = { cip: [], secretariat: [], encadrant: [] };
 
@@ -31,6 +32,7 @@ export default function App() {
   const [voirConfidentialite, setVoirConfidentialite] = useState(false);
   const [changerCodeVolontaire, setChangerCodeVolontaire] = useState(false);
   const [aSigner, setASigner] = useState(0);
+  const [aBadges, setABadges] = useState(0); // propositions de badges en attente de réponse
   // Messages en cours d'écriture (un par messagerie) : gardés en mémoire, pas sur le téléphone
   const [brouillons, setBrouillons] = useState({});
 
@@ -92,6 +94,18 @@ export default function App() {
     let actif = true;
     const verifier = () => mesSignatures()
       .then((r) => { if (actif) setASigner((r?.documents || []).filter((d) => d.statut === 'en_attente' && !d.signatures?.beneficiaire).length); })
+      .catch(() => {});
+    verifier();
+    const minuteur = setInterval(verifier, 5 * 60 * 1000);
+    return () => { actif = false; clearInterval(minuteur); };
+  }, [pret, session?.benId, page]);
+
+  // Badges proposés en attente de ma réponse (même rythme que les signatures)
+  useEffect(() => {
+    if (!pret) { setABadges(0); return undefined; }
+    let actif = true;
+    const verifier = () => mesBadges()
+      .then((r) => { if (actif) setABadges((r?.propositions || []).length); })
       .catch(() => {});
     verifier();
     const minuteur = setInterval(verifier, 5 * 60 * 1000);
@@ -167,6 +181,7 @@ export default function App() {
       break;
     case 'documents': contenu = <DocumentsPage {...commun} messages={tousLesMessages} charge={messagesCharges} aSigner={aSigner} onSignatures={() => setPage('signatures')} />; break;
     case 'signatures': contenu = <SignaturesPage onAttente={setASigner} />; break;
+    case 'badges': contenu = <BadgesPage onAttente={setABadges} />; break;
     case 'profil':
       contenu = (
         <ProfilPage
@@ -176,7 +191,7 @@ export default function App() {
         />
       );
       break;
-    default: contenu = <AccueilPage {...commun} agenda={agenda} nonLus={nonLus} />;
+    default: contenu = <AccueilPage {...commun} agenda={agenda} nonLus={nonLus} badgesEnAttente={aBadges} />;
   }
 
   const banniereSignature = aSigner > 0 && page === 'accueil' ? (
@@ -191,7 +206,7 @@ export default function App() {
     <div className="app-root">
       {banniereSignature}
       {contenu}
-      <BarreNavigation active={page === 'signatures' ? 'documents' : page} onChange={allerA} nonLus={nonLus} aSigner={aSigner} />
+      <BarreNavigation active={page === 'signatures' ? 'documents' : page === 'badges' ? 'accueil' : page} onChange={allerA} nonLus={nonLus} aSigner={aSigner} />
     </div>
   );
 }

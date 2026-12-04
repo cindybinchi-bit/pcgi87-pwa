@@ -113,3 +113,17 @@ export function suivreSession(callback) {
     }
   });
 }
+
+// Open Badges : tout passe par le serveur (consentement du salarié, signature des badges)
+export function mesBadges() {
+  return appeler('mesBadges', {});
+}
+export function repondreProposition(donnees) {
+  return appeler('repondreProposition', donnees);
+}
+export function choisirPartage(badgeUid, partage) {
+  return appeler('choisirPartage', { badgeUid, partage });
+}
+export function retirerBadge(badgeUid) {
+  return appeler('retirerBadge', { badgeUid });
+}
