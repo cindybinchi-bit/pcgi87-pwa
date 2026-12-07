@@ -127,3 +127,14 @@ export function choisirPartage(badgeUid, partage) {
 export function retirerBadge(badgeUid) {
   return appeler('retirerBadge', { badgeUid });
 }
+
+// Ateliers et rendez-vous au choix : tout passe par le serveur
+export function mesSessionsChoix() {
+  return appeler('mesSessionsChoix', {});
+}
+export function inscrireSessionChoix(id) {
+  return appeler('inscrireSessionChoix', { id });
+}
+export function desinscrireSessionChoix(id) {
+  return appeler('desinscrireSessionChoix', { id });
+}

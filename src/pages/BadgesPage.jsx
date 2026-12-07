@@ -34,7 +34,7 @@ function Proposition({ p, onFait, onErreur }) {
   return (
     <div className="card" style={{ border: '2px solid #f59e0b', background: '#fffbeb' }}>
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-        <img src={imageBadge({ famille: familleDe(p.badgeId), niveau: p.niveau, synthese: p.synthese })} alt="" width="84" height="84" style={{ flexShrink: 0 }} />
+        <img src={imageBadge({ famille: p.famille || familleDe(p.badgeId), icone: p.icone, niveau: p.niveau, synthese: p.synthese })} alt="" width="84" height="84" style={{ flexShrink: 0 }} />
         <div>
           <strong style={{ fontSize: '1rem', color: 'var(--navy)' }}>{p.nom}{p.niveauNom ? ` — ${p.niveauNom}` : ''}</strong>
           <p style={{ marginTop: 2 }}>Votre équipe vous propose ce badge.</p>
@@ -124,7 +124,7 @@ function MonBadge({ b, onChange, onErreur, onInfo }) {
   return (
     <div className="card">
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-        <img src={imageBadge({ famille: b.famille, niveau: b.niveau, synthese: b.synthese })} alt={`Badge ${b.nom}${b.niveauNom ? ', niveau ' + b.niveauNom : ''}`} width="84" height="84" style={{ flexShrink: 0, opacity: remplace ? 0.6 : 1 }} />
+        <img src={imageBadge({ famille: b.famille, icone: b.icone, niveau: b.niveau, synthese: b.synthese })} alt={`Badge ${b.nom}${b.niveauNom ? ', niveau ' + b.niveauNom : ''}`} width="84" height="84" style={{ flexShrink: 0, opacity: remplace ? 0.6 : 1 }} />
         <div>
           <strong style={{ fontSize: '1rem', color: 'var(--navy)' }}>{b.nom}{b.niveauNom ? ` — ${b.niveauNom}` : ''}</strong>
           <p style={{ marginTop: 2 }}>Obtenu le {dateFr(b.emisLe)}</p>

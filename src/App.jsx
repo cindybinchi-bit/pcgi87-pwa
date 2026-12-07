@@ -14,7 +14,8 @@ import ProfilPage from './pages/ProfilPage.jsx';
 import ConfidentialitePage from './pages/ConfidentialitePage.jsx';
 import SignaturesPage from './pages/SignaturesPage.jsx';
 import BadgesPage from './pages/BadgesPage.jsx';
-import { mesSignatures, mesBadges } from './firebase.js';
+import ChoixPage from './pages/ChoixPage.jsx';
+import { mesSignatures, mesBadges, mesSessionsChoix } from './firebase.js';
 
 const FILS_VIDES = { cip: [], secretariat: [], encadrant: [] };
 
@@ -32,6 +33,7 @@ export default function App() {
   const [voirConfidentialite, setVoirConfidentialite] = useState(false);
   const [changerCodeVolontaire, setChangerCodeVolontaire] = useState(false);
   const [aSigner, setASigner] = useState(0);
+  const [aChoisir, setAChoisir] = useState(0); // propositions d'ateliers / RDV pas encore choisies
   const [aBadges, setABadges] = useState(0); // propositions de badges en attente de réponse
   // Messages en cours d'écriture (un par messagerie) : gardés en mémoire, pas sur le téléphone
   const [brouillons, setBrouillons] = useState({});
@@ -112,6 +114,23 @@ export default function App() {
     return () => { actif = false; clearInterval(minuteur); };
   }, [pret, session?.benId, page]);
 
+  // Ateliers et rendez-vous proposés, pas encore choisis
+  useEffect(() => {
+    if (!pret) { setAChoisir(0); return undefined; }
+    let actif = true;
+    const verifier = () => mesSessionsChoix()
+      .then((r) => {
+        if (!actif) return;
+        const g = {};
+        (r?.sessions || []).forEach((x) => { (g[x.groupe] = g[x.groupe] || []).push(x); });
+        setAChoisir(Object.values(g).filter((l) => l.some((x) => x.unSeulChoix) && !l.some((x) => x.inscrit)).length);
+      })
+      .catch(() => {});
+    verifier();
+    const minuteur = setInterval(verifier, 5 * 60 * 1000);
+    return () => { actif = false; clearInterval(minuteur); };
+  }, [pret, session?.benId, page]);
+
   const nonLusParCanal = useMemo(() => Object.fromEntries(CANAUX.map((c) => [
     c.id,
     (fils[c.id] || []).filter((m) => m.authorType === 'professional' && !m.readAt).length,
@@ -182,6 +201,7 @@ export default function App() {
     case 'documents': contenu = <DocumentsPage {...commun} messages={tousLesMessages} charge={messagesCharges} aSigner={aSigner} onSignatures={() => setPage('signatures')} />; break;
     case 'signatures': contenu = <SignaturesPage onAttente={setASigner} />; break;
     case 'badges': contenu = <BadgesPage onAttente={setABadges} />; break;
+    case 'choix': contenu = <ChoixPage onAChoisir={setAChoisir} />; break;
     case 'profil':
       contenu = (
         <ProfilPage
@@ -191,7 +211,7 @@ export default function App() {
         />
       );
       break;
-    default: contenu = <AccueilPage {...commun} agenda={agenda} nonLus={nonLus} badgesEnAttente={aBadges} />;
+    default: contenu = <AccueilPage {...commun} agenda={agenda} nonLus={nonLus} badgesEnAttente={aBadges} aChoisir={aChoisir} />;
   }
 
   const banniereSignature = aSigner > 0 && page === 'accueil' ? (
@@ -206,7 +226,7 @@ export default function App() {
     <div className="app-root">
       {banniereSignature}
       {contenu}
-      <BarreNavigation active={page === 'signatures' ? 'documents' : page === 'badges' ? 'accueil' : page} onChange={allerA} nonLus={nonLus} aSigner={aSigner} />
+      <BarreNavigation active={page === 'signatures' ? 'documents' : page === 'badges' || page === 'choix' ? 'accueil' : page} onChange={allerA} nonLus={nonLus} aSigner={aSigner} />
     </div>
   );
 }

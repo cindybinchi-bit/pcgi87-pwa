@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
-import { CalendarDays, MessageSquare, FileText, ChevronRight, Target, Award } from 'lucide-react';
+import { CalendarDays, CalendarCheck, MessageSquare, FileText, ChevronRight, Target, Award } from 'lucide-react';
 import { formatDate, formatDateHeure, classeStatut, joursDepuis, libelleType, estRefuse, CONTACTS_STRUCTURES } from '../utils.js';
 
 const OUTIL_CV = 'https://ursdac-jpg.github.io/TRE-ERIP/#cv';
 
-export default function AccueilPage({ fiche, structureId, agenda, nonLus, onNavigate, badgesEnAttente = 0 }) {
+export default function AccueilPage({ fiche, structureId, agenda, nonLus, onNavigate, badgesEnAttente = 0, aChoisir = 0 }) {
   const aVenir = useMemo(() => {
     const maintenant = new Date().toISOString().slice(0, 10);
     return agenda
@@ -83,6 +83,11 @@ export default function AccueilPage({ fiche, structureId, agenda, nonLus, onNavi
         <button type="button" className="list-item" style={{ width: '100%', textAlign: 'left' }} onClick={() => onNavigate('documents')}>
           <div className="list-item-icon" style={{ background: 'var(--green-50)' }}><FileText size={20} color="var(--green-700)" /></div>
           <div className="list-item-content"><strong>Documents</strong><p>Vos pièces et documents partagés</p></div>
+          <ChevronRight size={16} color="var(--text-subtle)" aria-hidden="true" />
+        </button>
+        <button type="button" className="list-item" style={{ width: '100%', textAlign: 'left' }} onClick={() => onNavigate('choix')}>
+          <div className="list-item-icon" style={{ background: '#e0f2fe' }}><CalendarCheck size={20} color="#0369a1" /></div>
+          <div className="list-item-content"><strong>Ateliers et rendez-vous</strong><p>{aChoisir ? `${aChoisir} à choisir` : 'Choisir une date proposée par l\'équipe'}</p></div>
           <ChevronRight size={16} color="var(--text-subtle)" aria-hidden="true" />
         </button>
         <button type="button" className="list-item" style={{ width: '100%', textAlign: 'left' }} onClick={() => onNavigate('badges')}>
