@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { CalendarDays, CalendarCheck, MessageSquare, FileText, ChevronRight, Target, Award } from 'lucide-react';
 import { formatDate, formatDateHeure, classeStatut, joursDepuis, libelleType, estRefuse, CONTACTS_STRUCTURES } from '../utils.js';
 
-const OUTIL_CV = 'https://ursdac-jpg.github.io/TRE-ERIP/#cv';
+const OUTIL_CV = 'https://ursdac-jpg.github.io/APP/#cv';
 
 export default function AccueilPage({ fiche, structureId, agenda, nonLus, onNavigate, badgesEnAttente = 0, aChoisir = 0 }) {
   const aVenir = useMemo(() => {
